@@ -71,8 +71,6 @@ GEN_HEPMC=${TYPEEVENT}_${SEED}.hepmc
 SIM_STEER=${CODE}/mucoll-benchmarks/simulation/steer_baseline.py
 SIM_EDM4HEP=${TYPEEVENT}_sim_${SEED}.edm4hep.root
 REC_STEER=${CODE}/MAIAConfig/MAIAConfig/digi_reco_steer.py
-REC_PANDORA_TEMPLATE=${REPO}/config/reco/PandoraSettingsMAIA.xml
-REC_PANDORA=PandoraSettings_${SEED}.xml
 REC_EDM4HEP=${TYPEEVENT}_reco_${SEED}.edm4hep.root
 GEN_LOG=log_gen_${SEED}.txt
 SIM_LOG=log_sim_${SEED}.txt
@@ -124,17 +122,8 @@ if $DO_REC; then
         exit 1
     fi
 
-    # Pandora settings: MAIAConfig's with the MAIA changes, see config/reco/PandoraSettingsMAIA.xml
-    sed "s|@PANDORA_SETTINGS_DIR@|${CODE}/MAIAConfig/MAIAConfig/PandoraSettings|g" ${REC_PANDORA_TEMPLATE} > ${REC_PANDORA}
-
-    # MuonBarrelBField is the field Pandora uses beyond the coil mid-point radius, which in MAIA holds the
-    # barrel ECAL and HCAL. MAIA_v0 (k4geo Field_Solenoid_Analytic_5T.xml) has -0.936941 T there, the
-    # return field, and MuonReconstruction extrapolates tracks from the calorimeter to the muon system
-    # with it. MAIAConfig sets 0.0001. The muon endcap is beyond the field's zmax, so 0.0001 stays.
     k4run ${REC_STEER} \
         --doCaloTruthLinks \
-        --pandoraSettings $(pwd)/${REC_PANDORA} \
-        --PandoraPFANew.MuonBarrelBField=-0.936941 \
         --inputFiles ${SIM_EDM4HEP} \
         --outputFile ${REC_EDM4HEP} \
         -n ${EVENTS_PER_JOB} \
@@ -160,5 +149,5 @@ fi
 #
 if $DO_CLEANUP; then
     echo "Running cleanup ${SEED} at $(date) ..."
-    rm -f ${GEN_CMD} ${GEN_HEPMC} ${SIM_EDM4HEP} ${REC_PANDORA} ${REC_EDM4HEP}
+    rm -f ${GEN_CMD} ${GEN_HEPMC} ${SIM_EDM4HEP} ${REC_EDM4HEP}
 fi

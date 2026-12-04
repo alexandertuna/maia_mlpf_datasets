@@ -47,9 +47,9 @@ whose defaults point to Alex's area, so export them in every new shell:
 | Dependency | Used for |
 |---|---|
 | [mucoll-benchmarks](https://github.com/MuonColliderSoft/mucoll-benchmarks) | ddsim steering (`simulation/steer_baseline.py`) |
-| [MAIAConfig](https://github.com/alexandertuna/MAIAConfig/tree/AddMCTruthLink) | digi + reco steering, plus `--doCaloTruthLinks` (calo hit and cluster → MCParticle links), until it is merged into [MuonColliderSoft/MAIAConfig](https://github.com/MuonColliderSoft/MAIAConfig) |
+| [MAIAConfig](https://github.com/jmduarte/MAIAConfig/tree/maia-v3.2-mlpf) | digi + reco steering: `alexandertuna/MAIAConfig` `AddMCTruthLink` (`--doCaloTruthLinks`, calo hit and cluster → MCParticle links) with the Pandora settings below, until they are in [MuonColliderSoft/MAIAConfig](https://github.com/MuonColliderSoft/MAIAConfig) and a container that runs its `main` |
 | [particleflow](https://github.com/jpata/particleflow) | post-processing to parquet (`--detector maia`) |
-| [LCContent](https://github.com/PandoraPFAOrg/LCContent), [k4GaudiPandora](https://github.com/key4hep/k4GaudiPandora) | the container's LCContent 5.1.1 with the barrel muon fix of [LCContent#53](https://github.com/PandoraPFAOrg/LCContent/pull/53) (`setup/patches`), and the container's k4GaudiPandora rebuilt against it, built into `install/` and loaded instead of the container's |
+| [LCContent](https://github.com/jmduarte/LCContent/tree/maia-v05-01-01), [k4GaudiPandora](https://github.com/key4hep/k4GaudiPandora) | the container's LCContent 5.1.1 with the barrel muon fix of [LCContent#53](https://github.com/PandoraPFAOrg/LCContent/pull/53), and the container's k4GaudiPandora rebuilt against it, built into `install/` and loaded instead of the container's (whose k4GaudiPandora finds its LCContent by RPATH) |
 | [HepPDT](https://lcgpackages.web.cern.ch/tarFiles/sources/), [EvtGen](https://gitlab.cern.ch/evtgen/evtgen), [k4Gen](https://github.com/HEP-FCC/k4Gen) | Pythia8 in Gaudi for gen; k4Gen is not in the v3.2 container, so `build_deps.sh` builds them into `install/` |
 
 The MAIA_v0 geometry comes from the container's k4geo (`$k4geo_DIR`).
@@ -84,23 +84,21 @@ apptainer exec /cvmfs/unpacked.cern.ch/ghcr.io/muoncollidersoft/mucoll-sim-ubunt
 
 ## Pandora settings
 
-Reco runs MAIAConfig with the Pandora settings in `config/reco/PandoraSettingsMAIA.xml`, which is MAIAConfig's
-`PandoraSettingsDefault.xml` with these changes (each marked `maia_mlpf_datasets` in the file):
+The pinned MAIAConfig changes these Pandora settings of `MuonColliderSoft/MAIAConfig`
+([MuonColliderSoft/MAIAConfig#58](https://github.com/MuonColliderSoft/MAIAConfig/pull/58) and the electron ID):
 
-| Setting | MAIAConfig | Here | Why |
+| Setting | MuonColliderSoft | Here | Why |
 |---|---|---|---|
 | `LCElectronId` `MaxProfileDiscrepancy` / `ProfileDiscrepancyForAutoId` / `MaxResidualEOverP` | 0.6 / 0.5 / 0.2 | 1.2 / 0.3 / 0.5 | the coil in front of the barrel ECAL leaves electron showers older and with part of their energy outside the track's cluster, so most barrel electrons became charged hadrons |
 | `MuonReconstruction` `MinClusterOccupiedLayers` / `MinClusterLayerSpan` | 5 / 5 | 3 / 3 | the MAIA yoke barrel has 4 sensitive layers, so no barrel muon-system cluster could qualify |
 | `MuonClusterAssociation` `ShouldEstimateEnergyLostInCoil` | true | false | the correction adds 10 GeV for a coil between HCAL and yoke, which MAIA does not have |
+| `MuonBarrelBField` | 0.0001 | −0.936941 | the MAIA_v0 return field, which Pandora uses beyond the coil mid-point, where the MAIA barrel calorimeters are |
 
-and `scripts/go.sh` sets `--PandoraPFANew.MuonBarrelBField=-0.936941` (MAIAConfig: 0.0001), the MAIA_v0 return
-field that Pandora uses beyond the coil mid-point, where the MAIA barrel calorimeters are. Together with
-LCContent#53 this lets Pandora associate barrel muon-system clusters to tracks.
+Together with LCContent#53 the muon changes let Pandora associate barrel muon-system clusters to tracks.
 
 ## Layout
 
 - `config/gen`: Pythia8 card and k4Gen steering
-- `config/reco`: Pandora settings
 - `scripts/`: `go.sh` (one job) and `merge_parquet_files.py`
 - `condor/`: submit file
-- `setup/`: fetch, build, and venv scripts, and `patches/` for the dependencies
+- `setup/`: fetch, build, and venv scripts
