@@ -18,12 +18,21 @@ CODE=${MAIA_MLPF_CODE:-"/ceph/users/atuna/work/maia/maia_mlpf"}
 DEPS=(
     # simulation/steer_baseline.py: the MAIA ddsim steering
     "mucoll-benchmarks   https://github.com/MuonColliderSoft/mucoll-benchmarks.git 31d5882835f46ab3d0bcac7b78fbea3e232dcf9d"
-    # digi_reco_steer.py: the MAIA digitisation and reconstruction. Fork branch AddMCTruthLink adds
-    # --doCaloTruthLinks. Move back to MuonColliderSoft/MAIAConfig once it is merged.
-    "MAIAConfig          https://github.com/alexandertuna/MAIAConfig.git     6c09be2e1fa104d473a4af1f330c1d0d7d752b8c"
-    # maia_muon_truth_links (jpata/particleflow#546): track ECAL entry, centroid cluster angles,
-    # majority-energy targets, charge-flip flag. Move back to jpata/particleflow once it is merged.
-    "particleflow        https://github.com/jmduarte/particleflow.git        e6797a040b6e7ee0180f830938ae149673710c1d"
+    # digi_reco_steer.py: the MAIA digitisation and reconstruction. Branch maia-v3.2-mlpf is
+    # alexandertuna/MAIAConfig AddMCTruthLink (--doCaloTruthLinks, merged as MuonColliderSoft/MAIAConfig#56)
+    # with the Pandora settings for the MAIA geometry (MuonColliderSoft/MAIAConfig#58) and the looser
+    # electron ID. It stays on AddMCTruthLink because upstream main needs a newer k4ActsTracking than v3.2.
+    "MAIAConfig          https://github.com/jmduarte/MAIAConfig.git          b8b602581a24a755b1335d704afabd5aef238096"
+    # jpata/particleflow#601 (branch maia_track_dedx, on main with #589 and #544): post-processing of the
+    # v3.2 reco output (--detector maia) with track dE/dx from the tracker hits, writing both the track/cluster
+    # (_pf) and the general (_full) views. Move back to jpata/particleflow once it is merged.
+    "particleflow        https://github.com/jmduarte/particleflow.git        1038f010a69a7a4452a48c97660b9f77c92539df"
+    # Branch maia-v05-01-01 is LCContent 5.1.1, the container's version, with the MuonReconstruction fix
+    # of PandoraPFAOrg/LCContent#53. build_deps.sh installs it into install/
+    "LCContent           https://github.com/jmduarte/LCContent.git           a3bd4a27867b19ee4037f5feaa86e6b23c48f546"
+    # the container's k4GaudiPandora (spack spec commit), rebuilt against that LCContent: the container's
+    # finds its own LCContent through an RPATH, which LD_LIBRARY_PATH cannot override
+    "k4GaudiPandora      https://github.com/key4hep/k4GaudiPandora.git       316419d870b3a5f5dc848c979c15964a33e6568b"
     # EvtGen and k4Gen are not in the v3.2 container, so build_deps.sh builds them
     "EvtGen              https://gitlab.cern.ch/evtgen/evtgen.git            38c3c2134da0c8816f6ce048d17043362a20ce84"
     "k4Gen               https://github.com/HEP-FCC/k4Gen.git                468a6ef8fa5ae4c22b96dcf25caef1a5f57d2f91"

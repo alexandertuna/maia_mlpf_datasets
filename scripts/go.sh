@@ -112,6 +112,16 @@ fi
 #
 if $DO_REC; then
     echo "Running rec ${SEED} at $(date) ..."
+
+    # Pandora must run the LCContent built by build_deps.sh (with LCContent#53), through the k4GaudiPandora
+    # rebuilt against it: load the plugin library as Gaudi does, and check which files that maps
+    PANDORA_LIBS=$(timeout 120 python3 -c 'import ctypes; ctypes.CDLL("libk4GaudiPandoraPlugins.so"); print(" ".join(sorted({l.split()[-1] for l in open("/proc/self/maps") if "libk4GaudiPandoraPlugins" in l or "libLCContent" in l})))' || true)
+    EXPECTED_LIBS="$(readlink -f ${CODE}/install/lib/libLCContent.so) $(readlink -f ${CODE}/install/lib/libk4GaudiPandoraPlugins.so)"
+    if [ "${PANDORA_LIBS}" != "${EXPECTED_LIBS}" ]; then
+        echo "Error: Pandora loads '${PANDORA_LIBS}', expected '${EXPECTED_LIBS}'; run setup/build_deps.sh"
+        exit 1
+    fi
+
     k4run ${REC_STEER} \
         --doCaloTruthLinks \
         --inputFiles ${SIM_EDM4HEP} \
