@@ -24,6 +24,10 @@ DEPS=(
     # maia_muon_truth_links (jpata/particleflow#546): track ECAL entry, centroid cluster angles,
     # majority-energy targets, charge-flip flag. Move back to jpata/particleflow once it is merged.
     "particleflow        https://github.com/jmduarte/particleflow.git        e6797a040b6e7ee0180f830938ae149673710c1d"
+    # LCContent 5.1.1, the container's version; build_deps.sh applies the MuonReconstruction fix of
+    # PandoraPFAOrg/LCContent#53 (setup/patches) and installs it into install/, which scripts/go.sh
+    # puts in front of the container's LCContent
+    "LCContent           https://github.com/PandoraPFAOrg/LCContent.git      134017b8d67fae4fbbbf5b30939309d182c674a1"
     # EvtGen and k4Gen are not in the v3.2 container, so build_deps.sh builds them
     "EvtGen              https://gitlab.cern.ch/evtgen/evtgen.git            38c3c2134da0c8816f6ce048d17043362a20ce84"
     "k4Gen               https://github.com/HEP-FCC/k4Gen.git                468a6ef8fa5ae4c22b96dcf25caef1a5f57d2f91"

@@ -30,7 +30,7 @@ This puts the repo and its dependencies side by side:
 ```
 maia_mlpf/
   maia_mlpf_datasets/  mucoll-benchmarks/  MAIAConfig/  particleflow/
-  EvtGen/  HepPDT-2.06.01/  k4Gen/  install/
+  EvtGen/  HepPDT-2.06.01/  k4Gen/  LCContent/  install/
 ```
 
 The setup scripts can be run from any directory. They find everything through these environment variables,
@@ -49,6 +49,7 @@ whose defaults point to Alex's area, so export them in every new shell:
 | [mucoll-benchmarks](https://github.com/MuonColliderSoft/mucoll-benchmarks) | ddsim steering (`simulation/steer_baseline.py`) |
 | [MAIAConfig](https://github.com/alexandertuna/MAIAConfig/tree/AddMCTruthLink) | digi + reco steering, plus `--doCaloTruthLinks` (calo hit and cluster → MCParticle links), until it is merged into [MuonColliderSoft/MAIAConfig](https://github.com/MuonColliderSoft/MAIAConfig) |
 | [particleflow](https://github.com/jmduarte/particleflow) | post-processing to parquet |
+| [LCContent](https://github.com/PandoraPFAOrg/LCContent) | the container's 5.1.1 with the barrel muon fix of [LCContent#53](https://github.com/PandoraPFAOrg/LCContent/pull/53) (`setup/patches`), built into `install/` and loaded instead of the container's |
 | [HepPDT](https://lcgpackages.web.cern.ch/tarFiles/sources/), [EvtGen](https://gitlab.cern.ch/evtgen/evtgen), [k4Gen](https://github.com/HEP-FCC/k4Gen) | Pythia8 in Gaudi for gen; k4Gen is not in the v3.2 container, so `build_deps.sh` builds them into `install/` |
 
 The MAIA_v0 geometry comes from the container's k4geo (`$k4geo_DIR`).
@@ -83,9 +84,25 @@ apptainer exec /cvmfs/unpacked.cern.ch/ghcr.io/muoncollidersoft/mucoll-sim-ubunt
   ${MAIA_MLPF_REPO}/venv/bin/python ${MAIA_MLPF_REPO}/scripts/merge_parquet_files.py DIRECTORY_OF_PARQUET_FILES/ merged.parquet
 ```
 
+## Pandora settings
+
+Reco runs MAIAConfig with the Pandora settings in `config/reco/PandoraSettingsMAIA.xml`, which is MAIAConfig's
+`PandoraSettingsDefault.xml` with these changes (each marked `maia_mlpf_datasets` in the file):
+
+| Setting | MAIAConfig | Here | Why |
+|---|---|---|---|
+| `LCElectronId` `MaxProfileDiscrepancy` / `ProfileDiscrepancyForAutoId` / `MaxResidualEOverP` | 0.6 / 0.5 / 0.2 | 1.2 / 0.3 / 0.5 | the coil in front of the barrel ECAL leaves electron showers older and with part of their energy outside the track's cluster, so most barrel electrons became charged hadrons |
+| `MuonReconstruction` `MinClusterOccupiedLayers` / `MinClusterLayerSpan` | 5 / 5 | 3 / 3 | the MAIA yoke barrel has 4 sensitive layers, so no barrel muon-system cluster could qualify |
+| `MuonClusterAssociation` `ShouldEstimateEnergyLostInCoil` | true | false | the correction adds 10 GeV for a coil between HCAL and yoke, which MAIA does not have |
+
+and `scripts/go.sh` sets `--PandoraPFANew.MuonBarrelBField=-0.936941` (MAIAConfig: 0.0001), the MAIA_v0 return
+field that Pandora uses beyond the coil mid-point, where the MAIA barrel calorimeters are. Together with
+LCContent#53 this lets Pandora associate barrel muon-system clusters to tracks.
+
 ## Layout
 
 - `config/gen`: Pythia8 card and k4Gen steering
+- `config/reco`: Pandora settings
 - `scripts/`: `go.sh` (one job) and `merge_parquet_files.py`
 - `condor/`: submit file
-- `setup/`: fetch, build, and venv scripts
+- `setup/`: fetch, build, and venv scripts, and `patches/` for the dependencies

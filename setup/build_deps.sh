@@ -4,6 +4,7 @@ set -eo pipefail
 #
 # Build the dependencies in CODE which need compiling, and install them into CODE/install.
 # HepPDT and EvtGen are only needed to build k4Gen, which the v3.2 container lacks.
+# LCContent is the container's version with the PandoraPFAOrg/LCContent#53 fix applied.
 # Run after fetch_deps.sh, inside the container, e.g.:
 #
 #   apptainer exec /cvmfs/unpacked.cern.ch/ghcr.io/muoncollidersoft/mucoll-sim-ubuntu24:v3.2-amd64 ./setup/build_deps.sh
@@ -66,4 +67,27 @@ cmake .. \
 make -j${JOBS} install
 cd ${CODE}
 
-echo "Done. Built HepPDT, EvtGen, and k4Gen into ${INSTALL}"
+#
+# LCContent
+# The container's libLCContent is 5.1.1 built with monitoring; build the same tag and options so
+# the container's k4GaudiPandora can load this one instead.
+#
+echo "Building LCContent ..."
+REPO=${MAIA_MLPF_REPO:-"${CODE}/maia_mlpf_datasets"}
+cd LCContent
+if ! git apply --reverse --check ${REPO}/setup/patches/LCContent-PR53-muon-coil-midpoint.patch 2>/dev/null; then
+    git apply ${REPO}/setup/patches/LCContent-PR53-muon-coil-midpoint.patch
+fi
+mkdir -p build
+cd build
+cmake .. \
+    -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DCMAKE_INSTALL_PREFIX=${INSTALL} \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_CXX_STANDARD=20 \
+    -DPANDORA_MONITORING=ON \
+    -DBUILD_TESTING=OFF
+make -j${JOBS} install
+cd ${CODE}
+
+echo "Done. Built HepPDT, EvtGen, k4Gen, and LCContent into ${INSTALL}"
