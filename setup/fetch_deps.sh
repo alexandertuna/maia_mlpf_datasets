@@ -21,9 +21,8 @@ DEPS=(
     # digi_reco_steer.py: the MAIA digitisation and reconstruction. Fork branch AddMCTruthLink adds
     # --doCaloTruthLinks. Move back to MuonColliderSoft/MAIAConfig once it is merged.
     "MAIAConfig          https://github.com/alexandertuna/MAIAConfig.git     6c09be2e1fa104d473a4af1f330c1d0d7d752b8c"
-    # maia_muon_truth_links (jpata/particleflow#546): track ECAL entry, centroid cluster angles,
-    # majority-energy targets, charge-flip flag. Move back to jpata/particleflow once it is merged.
-    "particleflow        https://github.com/jmduarte/particleflow.git        e6797a040b6e7ee0180f830938ae149673710c1d"
+    # jpata/particleflow#589: post-processing of the v3.2 reco output (--detector maia)
+    "particleflow        https://github.com/jpata/particleflow.git           92169eeca013d2298b7397d5ce42100978af95e6"
     # LCContent 5.1.1, the container's version; build_deps.sh applies the MuonReconstruction fix of
     # PandoraPFAOrg/LCContent#53 (setup/patches) and installs it into install/, which scripts/go.sh
     # puts in front of the container's LCContent

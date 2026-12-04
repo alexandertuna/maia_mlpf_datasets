@@ -48,7 +48,7 @@ whose defaults point to Alex's area, so export them in every new shell:
 |---|---|
 | [mucoll-benchmarks](https://github.com/MuonColliderSoft/mucoll-benchmarks) | ddsim steering (`simulation/steer_baseline.py`) |
 | [MAIAConfig](https://github.com/alexandertuna/MAIAConfig/tree/AddMCTruthLink) | digi + reco steering, plus `--doCaloTruthLinks` (calo hit and cluster → MCParticle links), until it is merged into [MuonColliderSoft/MAIAConfig](https://github.com/MuonColliderSoft/MAIAConfig) |
-| [particleflow](https://github.com/jmduarte/particleflow) | post-processing to parquet |
+| [particleflow](https://github.com/jpata/particleflow) | post-processing to parquet (`--detector maia`) |
 | [LCContent](https://github.com/PandoraPFAOrg/LCContent) | the container's 5.1.1 with the barrel muon fix of [LCContent#53](https://github.com/PandoraPFAOrg/LCContent/pull/53) (`setup/patches`), built into `install/` and loaded instead of the container's |
 | [HepPDT](https://lcgpackages.web.cern.ch/tarFiles/sources/), [EvtGen](https://gitlab.cern.ch/evtgen/evtgen), [k4Gen](https://github.com/HEP-FCC/k4Gen) | Pythia8 in Gaudi for gen; k4Gen is not in the v3.2 container, so `build_deps.sh` builds them into `install/` |
 
@@ -66,8 +66,6 @@ apptainer exec /cvmfs/unpacked.cern.ch/ghcr.io/muoncollidersoft/mucoll-sim-ubunt
 Steps can be switched off with `DO_GEN`, `DO_SIM`, `DO_REC`, `DO_POST`, `DO_CLEANUP` (default `true`),
 e.g. `DO_GEN=false DO_SIM=false` to re-run reco on an existing `ttbar_sim_100000.edm4hep.root`.
 Sim takes about 25 minutes per event; digi + reco about 1 minute per event.
-
-Post-processing does not yet support the v3.2 reco output, so use `DO_POST=false` for now.
 
 Many jobs on condor (seeds 100000-100099), submitted from `condor/`:
 
