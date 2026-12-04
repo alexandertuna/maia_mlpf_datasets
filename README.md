@@ -30,7 +30,7 @@ This puts the repo and its dependencies side by side:
 ```
 maia_mlpf/
   maia_mlpf_datasets/  mucoll-benchmarks/  MAIAConfig/  particleflow/
-  EvtGen/  HepPDT-2.06.01/  k4Gen/  LCContent/  install/
+  EvtGen/  HepPDT-2.06.01/  k4Gen/  LCContent/  k4GaudiPandora/  install/
 ```
 
 The setup scripts can be run from any directory. They find everything through these environment variables,
@@ -49,7 +49,7 @@ whose defaults point to Alex's area, so export them in every new shell:
 | [mucoll-benchmarks](https://github.com/MuonColliderSoft/mucoll-benchmarks) | ddsim steering (`simulation/steer_baseline.py`) |
 | [MAIAConfig](https://github.com/alexandertuna/MAIAConfig/tree/AddMCTruthLink) | digi + reco steering, plus `--doCaloTruthLinks` (calo hit and cluster → MCParticle links), until it is merged into [MuonColliderSoft/MAIAConfig](https://github.com/MuonColliderSoft/MAIAConfig) |
 | [particleflow](https://github.com/jpata/particleflow) | post-processing to parquet (`--detector maia`) |
-| [LCContent](https://github.com/PandoraPFAOrg/LCContent) | the container's 5.1.1 with the barrel muon fix of [LCContent#53](https://github.com/PandoraPFAOrg/LCContent/pull/53) (`setup/patches`), built into `install/` and loaded instead of the container's |
+| [LCContent](https://github.com/PandoraPFAOrg/LCContent), [k4GaudiPandora](https://github.com/key4hep/k4GaudiPandora) | the container's LCContent 5.1.1 with the barrel muon fix of [LCContent#53](https://github.com/PandoraPFAOrg/LCContent/pull/53) (`setup/patches`), and the container's k4GaudiPandora rebuilt against it, built into `install/` and loaded instead of the container's |
 | [HepPDT](https://lcgpackages.web.cern.ch/tarFiles/sources/), [EvtGen](https://gitlab.cern.ch/evtgen/evtgen), [k4Gen](https://github.com/HEP-FCC/k4Gen) | Pythia8 in Gaudi for gen; k4Gen is not in the v3.2 container, so `build_deps.sh` builds them into `install/` |
 
 The MAIA_v0 geometry comes from the container's k4geo (`$k4geo_DIR`).

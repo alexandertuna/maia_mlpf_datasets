@@ -115,21 +115,12 @@ fi
 if $DO_REC; then
     echo "Running rec ${SEED} at $(date) ..."
 
-    # Pandora must load the LCContent built by build_deps.sh (with LCContent#53), not the container's
-    PANDORA_LIB=""
-    for dir in ${LD_LIBRARY_PATH//:/ }; do
-        if [ -f ${dir}/libk4GaudiPandoraPlugins.so ]; then
-            PANDORA_LIB=${dir}/libk4GaudiPandoraPlugins.so
-            break
-        fi
-    done
-    LCCONTENT_LIB=""
-    if [ -n "${PANDORA_LIB}" ]; then
-        LCCONTENT_LIB=$(ldd ${PANDORA_LIB} | grep libLCContent || true)
-    fi
-    if [[ "${LCCONTENT_LIB}" != *"=> ${CODE}/install/lib/libLCContent"* ]]; then
-        echo "Error: k4GaudiPandora (${PANDORA_LIB:-not found}) does not load ${CODE}/install/lib/libLCContent; run setup/build_deps.sh"
-        echo "${LCCONTENT_LIB}"
+    # Pandora must run the LCContent built by build_deps.sh (with LCContent#53), through the k4GaudiPandora
+    # rebuilt against it: load the plugin library as Gaudi does, and check which files that maps
+    PANDORA_LIBS=$(timeout 120 python3 -c 'import ctypes; ctypes.CDLL("libk4GaudiPandoraPlugins.so"); print(" ".join(sorted({l.split()[-1] for l in open("/proc/self/maps") if "libk4GaudiPandoraPlugins" in l or "libLCContent" in l})))' || true)
+    EXPECTED_LIBS="$(readlink -f ${CODE}/install/lib/libLCContent.so) $(readlink -f ${CODE}/install/lib/libk4GaudiPandoraPlugins.so)"
+    if [ "${PANDORA_LIBS}" != "${EXPECTED_LIBS}" ]; then
+        echo "Error: Pandora loads '${PANDORA_LIBS}', expected '${EXPECTED_LIBS}'; run setup/build_deps.sh"
         exit 1
     fi
 

@@ -27,6 +27,9 @@ DEPS=(
     # PandoraPFAOrg/LCContent#53 (setup/patches) and installs it into install/, which scripts/go.sh
     # puts in front of the container's LCContent
     "LCContent           https://github.com/PandoraPFAOrg/LCContent.git      134017b8d67fae4fbbbf5b30939309d182c674a1"
+    # the container's k4GaudiPandora (spack spec commit), rebuilt against that LCContent: the container's
+    # finds its own LCContent through an RPATH, which LD_LIBRARY_PATH cannot override
+    "k4GaudiPandora      https://github.com/key4hep/k4GaudiPandora.git       316419d870b3a5f5dc848c979c15964a33e6568b"
     # EvtGen and k4Gen are not in the v3.2 container, so build_deps.sh builds them
     "EvtGen              https://gitlab.cern.ch/evtgen/evtgen.git            38c3c2134da0c8816f6ce048d17043362a20ce84"
     "k4Gen               https://github.com/HEP-FCC/k4Gen.git                468a6ef8fa5ae4c22b96dcf25caef1a5f57d2f91"
