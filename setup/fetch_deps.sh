@@ -16,13 +16,34 @@ CODE=${MAIA_MLPF_CODE:-"/ceph/users/atuna/work/maia/maia_mlpf"}
 # name, url, commit
 #
 DEPS=(
-    "detector-simulation https://github.com/madbaron/detector-simulation.git 768b887ad650987a6b55b2d7c612ca50685d0e95"
-    "MyBIBUtils          https://github.com/madbaron/MyBIBUtils.git          a4dfb0c6d9c714699a722f2320fb7d99a6da8cea"
-    "LCContent           https://github.com/alexandertuna/LCContent.git      bb99f962db606eaa731070be8470a7a9d6f6485a"
-    # maia_muon_truth_links (jpata/particleflow#546): track ECAL entry, centroid cluster angles,
-    # majority-energy targets, charge-flip flag. Move back to jpata/particleflow once it is merged.
-    "particleflow        https://github.com/jmduarte/particleflow.git        e6797a040b6e7ee0180f830938ae149673710c1d"
+    # simulation/steer_baseline.py: the MAIA ddsim steering
+    "mucoll-benchmarks   https://github.com/MuonColliderSoft/mucoll-benchmarks.git 31d5882835f46ab3d0bcac7b78fbea3e232dcf9d"
+    # digi_reco_steer.py: the MAIA digitisation and reconstruction. Branch maia-v3.2-mlpf is
+    # alexandertuna/MAIAConfig AddMCTruthLink (--doCaloTruthLinks, merged as MuonColliderSoft/MAIAConfig#56)
+    # with the Pandora settings for the MAIA geometry (MuonColliderSoft/MAIAConfig#58) and the looser
+    # electron ID. It stays on AddMCTruthLink because upstream main needs a newer k4ActsTracking than v3.2.
+    "MAIAConfig          https://github.com/jmduarte/MAIAConfig.git          b8b602581a24a755b1335d704afabd5aef238096"
+    # jpata/particleflow#601 (branch maia_track_dedx, on main with #589 and #544): post-processing of the
+    # v3.2 reco output (--detector maia) with track dE/dx from the tracker hits, writing both the track/cluster
+    # (_pf) and the general (_full) views. Move back to jpata/particleflow once it is merged.
+    "particleflow        https://github.com/jmduarte/particleflow.git        1038f010a69a7a4452a48c97660b9f77c92539df"
+    # Branch maia-v05-01-01 is LCContent 5.1.1, the container's version, with the MuonReconstruction fix
+    # of PandoraPFAOrg/LCContent#53. build_deps.sh installs it into install/
+    "LCContent           https://github.com/jmduarte/LCContent.git           a3bd4a27867b19ee4037f5feaa86e6b23c48f546"
+    # the container's k4GaudiPandora (spack spec commit), rebuilt against that LCContent: the container's
+    # finds its own LCContent through an RPATH, which LD_LIBRARY_PATH cannot override
+    "k4GaudiPandora      https://github.com/key4hep/k4GaudiPandora.git       316419d870b3a5f5dc848c979c15964a33e6568b"
+    # EvtGen and k4Gen are not in the v3.2 container, so build_deps.sh builds them
+    "EvtGen              https://gitlab.cern.ch/evtgen/evtgen.git            38c3c2134da0c8816f6ce048d17043362a20ce84"
+    "k4Gen               https://github.com/HEP-FCC/k4Gen.git                468a6ef8fa5ae4c22b96dcf25caef1a5f57d2f91"
 )
+
+#
+# HepPDT (needed by k4Gen) has no git repository, so fetch its release tarball
+#
+HEPPDT=HepPDT-2.06.01
+HEPPDT_URL=https://lcgpackages.web.cern.ch/tarFiles/sources/${HEPPDT}.tar.gz
+HEPPDT_SHA256=12a1b6ffdd626603fa3b4d70f44f6e95a36f8f3b6d4fd614bac14880467a2c2e
 
 cd ${CODE}
 for dep in "${DEPS[@]}"; do
@@ -37,5 +58,15 @@ for dep in "${DEPS[@]}"; do
     git -c advice.detachedHead=false checkout --quiet ${COMMIT}
     cd ..
 done
+
+if [ -e ${HEPPDT} ]; then
+    echo "Error: ${CODE}/${HEPPDT} already exists. Remove it first."
+    exit 1
+fi
+echo "Fetching ${HEPPDT} ..."
+curl --silent --show-error --fail --location --output ${HEPPDT}.tar.gz ${HEPPDT_URL}
+echo "${HEPPDT_SHA256}  ${HEPPDT}.tar.gz" | sha256sum --check --quiet
+tar xzf ${HEPPDT}.tar.gz
+rm ${HEPPDT}.tar.gz
 
 echo "Done. Dependencies are in ${CODE}"
