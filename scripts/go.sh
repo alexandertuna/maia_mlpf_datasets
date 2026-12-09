@@ -23,10 +23,11 @@ set -eo pipefail
 # command line args
 #
 if [ -z "$1" ]; then
-    echo "Usage: $0 SEED"
+    echo "Usage: $0 SEED [PROCESS]   PROCESS: ttbar (default) or vbf_hbb"
     exit 1
 fi
 SEED=${1}
+PROCESS=${2:-ttbar}
 REPO=${MAIA_MLPF_REPO:-"/ceph/users/atuna/work/maia/maia_mlpf/maia_mlpf_datasets"}
 EVENTS_PER_JOB=10
 
@@ -64,18 +65,23 @@ COMPACT=${k4geo_DIR}/MuColl/MAIA/compact/MAIA_v0/MAIA_v0.xml
 #
 # file names
 #
-TYPEEVENT="ttbar"
-GEN_TEMPLATE=p8_mumu_tt_ecm10000.cmd
-GEN_CMD=p8_mumu_tt_ecm10000_${SEED}.cmd
+# the Pythia8 card of each process, in config/gen
+case ${PROCESS} in
+    ttbar)   GEN_TEMPLATE=p8_mumu_tt_ecm10000.cmd ;;
+    vbf_hbb) GEN_TEMPLATE=p8_mumu_vbf_hbb_ecm10000.cmd ;;
+    *)       echo "Unknown process ${PROCESS}"; exit 1 ;;
+esac
+TYPEEVENT=${PROCESS}
+GEN_CMD=${GEN_TEMPLATE%.cmd}_${SEED}.cmd
 GEN_HEPMC=${TYPEEVENT}_${SEED}.hepmc
 SIM_STEER=${CODE}/mucoll-benchmarks/simulation/steer_baseline.py
 SIM_EDM4HEP=${TYPEEVENT}_sim_${SEED}.edm4hep.root
 REC_STEER=${CODE}/MAIAConfig/MAIAConfig/digi_reco_steer.py
 REC_EDM4HEP=${TYPEEVENT}_reco_${SEED}.edm4hep.root
-GEN_LOG=log_gen_${SEED}.txt
-SIM_LOG=log_sim_${SEED}.txt
-REC_LOG=log_rec_${SEED}.txt
-POST_LOG=log_post_${SEED}.txt
+GEN_LOG=log_gen_${TYPEEVENT}_${SEED}.txt
+SIM_LOG=log_sim_${TYPEEVENT}_${SEED}.txt
+REC_LOG=log_rec_${TYPEEVENT}_${SEED}.txt
+POST_LOG=log_post_${TYPEEVENT}_${SEED}.txt
 
 #
 # gen

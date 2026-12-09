@@ -1,14 +1,18 @@
 ###
 ### mkdir -p logs/
+### condor_submit go_one_event.sub                           (ttbar)
+### condor_submit go_one_event.sub -a "PROCESS = vbf_hbb"    (another process of scripts/go.sh)
 ###
+PROCESS = ttbar
+
 # container
 +SingularityImage = "/cvmfs/unpacked.cern.ch/ghcr.io/muoncollidersoft/mucoll-sim-ubuntu24:v3.2-amd64"
 
 executable = ../scripts/go.sh
-arguments  = $(SEED)
+arguments  = $(SEED) $(PROCESS)
 getenv     = MAIA_MLPF_*
-output     = logs/go_$(SEED).$(ClusterId).$(ProcId).out
-error      = logs/go_$(SEED).$(ClusterId).$(ProcId).err
+output     = logs/go_$(PROCESS)_$(SEED).$(ClusterId).$(ProcId).out
+error      = logs/go_$(PROCESS)_$(SEED).$(ClusterId).$(ProcId).err
 log        = logs/condor.$(ClusterId).$(ProcId).log
 
 # resources

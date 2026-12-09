@@ -55,13 +55,28 @@ whose defaults point to Alex's area, so export them in every new shell:
 The MAIA_v0 geometry comes from the container's k4geo (`$k4geo_DIR`).
 Pinned commits are in `setup/fetch_deps.sh`.
 
+## Samples
+
+Pythia8 cards in `config/gen`, all at 10 TeV:
+
+| Process | Card | Physics | σ (Pythia 8.317) |
+|---|---|---|---|
+| `ttbar` | `p8_mumu_tt_ecm10000.cmd` | μ⁺μ⁻ → tt̄ (s-channel), multi-TeV jets | 2.7 fb |
+| `vbf_hbb` | `p8_mumu_vbf_hbb_ecm10000.cmd` | μ⁺μ⁻ → H νν̄ (W⁺W⁻ fusion), H → bb̄: the main Higgs production at 10 TeV, jets of ~60 GeV | 480 fb |
+
+`vbf_hbb` is the process of the muon collider benchmark
+`mucoll-benchmarks/generation/signal/whizard/mumu_H_bb_10TeV.sin` (Whizard, no ISR), generated with Pythia8
+like `ttbar`.
+
 ## Running
 
-One job (10 events) for one seed, from the directory where outputs should go:
+One job (10 events) for one seed and process (default `ttbar`), from the directory where outputs should go:
 
 ```bash
-apptainer exec /cvmfs/unpacked.cern.ch/ghcr.io/muoncollidersoft/mucoll-sim-ubuntu24:v3.2-amd64 ${MAIA_MLPF_REPO}/scripts/go.sh 100000
+apptainer exec /cvmfs/unpacked.cern.ch/ghcr.io/muoncollidersoft/mucoll-sim-ubuntu24:v3.2-amd64 ${MAIA_MLPF_REPO}/scripts/go.sh 100000 vbf_hbb
 ```
+
+The outputs and logs are named after the process, e.g. `vbf_hbb_reco_100000.edm4hep.root`, `log_rec_vbf_hbb_100000.txt`.
 
 Steps can be switched off with `DO_GEN`, `DO_SIM`, `DO_REC`, `DO_POST`, `DO_CLEANUP` (default `true`),
 e.g. `DO_GEN=false DO_SIM=false` to re-run reco on an existing `ttbar_sim_100000.edm4hep.root`.
@@ -72,7 +87,8 @@ Many jobs on condor (seeds 100000-100099), submitted from `condor/`:
 ```bash
 cd ${MAIA_MLPF_REPO}/condor
 mkdir -p logs
-condor_submit go_one_event.sub
+condor_submit go_one_event.sub                          # ttbar
+condor_submit go_one_event.sub -a "PROCESS = vbf_hbb"   # another process
 ```
 
 Each per-job parquet file holds both views of its events, from which particleflow builds both datasets,
@@ -83,7 +99,8 @@ as for the other Key4hep detectors:
 | `maia_edm_ttbar_pf` | `mlpf/heptfds/maia_pf_edm4hep/ttbar.py` | tracks and clusters, with targets assigned to them |
 | `maia_edm_ttbar_full` | `mlpf/heptfds/maia_full/ttbar.py` | tracks, clusters, tracker and calorimeter hits, with per-element truth labels and one target table |
 
-Both split the files, not the events: a sorted 90/10 train/test split, then ten configurations. So build them from
+particleflow has builders for `ttbar` only so far; `vbf_hbb` needs `maia_edm_vbf_hbb_pf` and `maia_edm_vbf_hbb_full`
+builders next to them. Both split the files, not the events: a sorted 90/10 train/test split, then ten configurations. So build them from
 the per-job files (at least 100 of them for configurations 1-9 to have test files; with fewer, use configuration 10),
 not from a merged file, e.g. from a particleflow checkout:
 
