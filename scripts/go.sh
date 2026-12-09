@@ -23,11 +23,11 @@ set -eo pipefail
 # command line args
 #
 if [ -z "$1" ]; then
-    echo "Usage: $0 SEED [PROCESS]   PROCESS: ttbar (default), vbf_hbb or qq"
+    echo "Usage: [MAIA_MLPF_PROCESS=ttbar|vbf_hbb|qq] $0 SEED"
     exit 1
 fi
 SEED=${1}
-PROCESS=${2:-ttbar}
+PROCESS=${MAIA_MLPF_PROCESS:-ttbar}
 REPO=${MAIA_MLPF_REPO:-"/ceph/users/atuna/work/maia/maia_mlpf/maia_mlpf_datasets"}
 EVENTS_PER_JOB=10
 
@@ -65,12 +65,12 @@ COMPACT=${k4geo_DIR}/MuColl/MAIA/compact/MAIA_v0/MAIA_v0.xml
 #
 # file names
 #
-# the Pythia8 card of each process, in config/gen
+# the Pythia8 card of each process (MAIA_MLPF_PROCESS, default ttbar), in config/gen
 case ${PROCESS} in
     ttbar)   GEN_TEMPLATE=p8_mumu_tt_ecm10000.cmd ;;
     vbf_hbb) GEN_TEMPLATE=p8_mumu_vbf_hbb_ecm10000.cmd ;;
     qq)      GEN_TEMPLATE=p8_mumu_qq_mqq1000_ecm10000.cmd ;;
-    *)       echo "Unknown process ${PROCESS}"; exit 1 ;;
+    *)       echo "Unknown MAIA_MLPF_PROCESS ${PROCESS}: use ttbar, vbf_hbb or qq"; exit 1 ;;
 esac
 TYPEEVENT=${PROCESS}
 GEN_CMD=${GEN_TEMPLATE%.cmd}_${SEED}.cmd
@@ -88,7 +88,7 @@ POST_LOG=log_post_${TYPEEVENT}_${SEED}.txt
 # gen
 #
 if $DO_GEN; then
-    echo "Running gen ${SEED} at $(date) ..."
+    echo "Running gen ${SEED} (${PROCESS}) at $(date) ..."
     cp ${REPO}/config/gen/${GEN_TEMPLATE} ${GEN_CMD}
     sed -i s/12345/${SEED}/g ${GEN_CMD}
     k4run \

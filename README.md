@@ -42,6 +42,8 @@ whose defaults point to Alex's area, so export them in every new shell:
 | `MAIA_MLPF_REPO` | `/ceph/users/atuna/work/maia/maia_mlpf/maia_mlpf_datasets` | this repo |
 | `MAIA_MLPF_VENV` | `${MAIA_MLPF_REPO}/venv` | post-processing venv |
 
+`scripts/go.sh` also reads `MAIA_MLPF_PROCESS`, the process to generate (see [Samples](#samples); default `ttbar`).
+
 ## Dependencies
 
 | Dependency | Used for |
@@ -72,10 +74,12 @@ removes the 40% of events that ISR returns to the Z, which leave less than 100 G
 
 ## Running
 
-One job (10 events) for one seed and process (default `ttbar`), from the directory where outputs should go:
+One job (10 events) for one seed, from the directory where outputs should go. The process is `MAIA_MLPF_PROCESS`
+(default `ttbar`):
 
 ```bash
-apptainer exec /cvmfs/unpacked.cern.ch/ghcr.io/muoncollidersoft/mucoll-sim-ubuntu24:v3.2-amd64 ${MAIA_MLPF_REPO}/scripts/go.sh 100000 vbf_hbb
+export MAIA_MLPF_PROCESS=vbf_hbb
+apptainer exec /cvmfs/unpacked.cern.ch/ghcr.io/muoncollidersoft/mucoll-sim-ubuntu24:v3.2-amd64 ${MAIA_MLPF_REPO}/scripts/go.sh 100000
 ```
 
 The outputs and logs are named after the process, e.g. `vbf_hbb_reco_100000.edm4hep.root`, `log_rec_vbf_hbb_100000.txt`.
@@ -84,13 +88,14 @@ Steps can be switched off with `DO_GEN`, `DO_SIM`, `DO_REC`, `DO_POST`, `DO_CLEA
 e.g. `DO_GEN=false DO_SIM=false` to re-run reco on an existing `ttbar_sim_100000.edm4hep.root`.
 Sim takes about 25 minutes per event; digi + reco about 1 minute per event.
 
-Many jobs on condor (seeds 100000-100099), submitted from `condor/`:
+Many jobs on condor (seeds 100000-100099), submitted from `condor/`. The jobs get the `MAIA_MLPF_*` variables
+of the submitting shell (`getenv`), so `MAIA_MLPF_PROCESS` there picks the process:
 
 ```bash
 cd ${MAIA_MLPF_REPO}/condor
 mkdir -p logs
-condor_submit go_one_event.sub                          # ttbar
-condor_submit go_one_event.sub -a "PROCESS = vbf_hbb"   # another process
+export MAIA_MLPF_PROCESS=vbf_hbb
+condor_submit go_one_event.sub
 ```
 
 Each per-job parquet file holds both views of its events, from which particleflow builds both datasets,
