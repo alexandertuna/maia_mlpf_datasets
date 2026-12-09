@@ -50,7 +50,7 @@ whose defaults point to Alex's area, so export them in every new shell:
 |---|---|
 | [mucoll-benchmarks](https://github.com/MuonColliderSoft/mucoll-benchmarks) | ddsim steering (`simulation/steer_baseline.py`) |
 | [MAIAConfig](https://github.com/jmduarte/MAIAConfig/tree/maia-v3.2-mlpf) | digi + reco steering: `alexandertuna/MAIAConfig` `AddMCTruthLink` (`--doCaloTruthLinks`, calo hit and cluster → MCParticle links) with the Pandora settings below, until they are in [MuonColliderSoft/MAIAConfig](https://github.com/MuonColliderSoft/MAIAConfig) and a container that runs its `main` |
-| [particleflow](https://github.com/jmduarte/particleflow/tree/maia_track_dedx) | post-processing to parquet (`--detector maia`): [jpata/particleflow#601](https://github.com/jpata/particleflow/pull/601) (track dE/dx from the tracker hits) on `main`, until it is merged |
+| [particleflow](https://github.com/jmduarte/particleflow/tree/maia_vbf_qq_builders) | post-processing to parquet (`--detector maia`, with track dE/dx from the tracker hits) and the TFDS builders: `main` with [jpata/particleflow#609](https://github.com/jpata/particleflow/pull/609) (the `vbf_hbb` and `qq` builders), until it is merged |
 | [LCContent](https://github.com/jmduarte/LCContent/tree/maia-v05-01-01), [k4GaudiPandora](https://github.com/key4hep/k4GaudiPandora) | the container's LCContent 5.1.1 with the barrel muon fix of [LCContent#53](https://github.com/PandoraPFAOrg/LCContent/pull/53), and the container's k4GaudiPandora rebuilt against it, built into `install/` and loaded instead of the container's (whose k4GaudiPandora finds its LCContent by RPATH) |
 | [HepPDT](https://lcgpackages.web.cern.ch/tarFiles/sources/), [EvtGen](https://gitlab.cern.ch/evtgen/evtgen), [k4Gen](https://github.com/HEP-FCC/k4Gen) | Pythia8 in Gaudi for gen; k4Gen is not in the v3.2 container, so `build_deps.sh` builds them into `install/` |
 
@@ -103,12 +103,11 @@ as for the other Key4hep detectors:
 
 | TFDS dataset | Builder | Contents |
 |---|---|---|
-| `maia_edm_ttbar_pf` | `mlpf/heptfds/maia_pf_edm4hep/ttbar.py` | tracks and clusters, with targets assigned to them |
-| `maia_edm_ttbar_full` | `mlpf/heptfds/maia_full/ttbar.py` | tracks, clusters, tracker and calorimeter hits, with per-element truth labels and one target table |
+| `maia_edm_<process>_pf` | `mlpf/heptfds/maia_pf_edm4hep/<process>.py` | tracks and clusters, with targets assigned to them |
+| `maia_edm_<process>_full` | `mlpf/heptfds/maia_full/<process>.py` | tracks, clusters, tracker and calorimeter hits, with per-element truth labels and one target table |
 
-particleflow has builders for `ttbar` only so far; `vbf_hbb` and `qq` need `maia_edm_<process>_pf` and
-`maia_edm_<process>_full` builders next to them. Both split the files, not the events: a sorted 90/10 train/test split, then ten configurations. So build them from
-the per-job files (at least 100 of them for configurations 1-9 to have test files; with fewer, use configuration 10),
+with `<process>` one of `ttbar`, `vbf_hbb` and `qq`. Both split the files, not the events: a sorted 90/10 train/test
+split, then ten configurations. So build them from the per-job files (at least 100 of them for configurations 1-9 to have test files; with fewer, use configuration 10),
 not from a merged file, e.g. from a particleflow checkout:
 
 ```bash

@@ -23,10 +23,11 @@ DEPS=(
     # with the Pandora settings for the MAIA geometry (MuonColliderSoft/MAIAConfig#58) and the looser
     # electron ID. It stays on AddMCTruthLink because upstream main needs a newer k4ActsTracking than v3.2.
     "MAIAConfig          https://github.com/jmduarte/MAIAConfig.git          b8b602581a24a755b1335d704afabd5aef238096"
-    # jpata/particleflow#601 (branch maia_track_dedx, on main with #589 and #544): post-processing of the
-    # v3.2 reco output (--detector maia) with track dE/dx from the tracker hits, writing both the track/cluster
-    # (_pf) and the general (_full) views. Move back to jpata/particleflow once it is merged.
-    "particleflow        https://github.com/jmduarte/particleflow.git        1038f010a69a7a4452a48c97660b9f77c92539df"
+    # jpata/particleflow#609 (branch maia_vbf_qq_builders, on main with #601): post-processing of the v3.2
+    # reco output (--detector maia) with track dE/dx from the tracker hits, writing both the track/cluster (_pf)
+    # and the general (_full) views, and the TFDS builders of ttbar, vbf_hbb and qq. Move back to
+    # jpata/particleflow once it is merged.
+    "particleflow        https://github.com/jmduarte/particleflow.git        b7e85d06c5bc4d38c3b3573c2be3cbdb9d4d260d"
     # Branch maia-v05-01-01 is LCContent 5.1.1, the container's version, with the MuonReconstruction fix
     # of PandoraPFAOrg/LCContent#53. build_deps.sh installs it into install/
     "LCContent           https://github.com/jmduarte/LCContent.git           a3bd4a27867b19ee4037f5feaa86e6b23c48f546"
