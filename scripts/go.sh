@@ -69,7 +69,7 @@ COMPACT=${k4geo_DIR}/MuColl/MAIA/compact/MAIA_v0/MAIA_v0.xml
 case ${PROCESS} in
     ttbar)   GEN_TEMPLATE=p8_mumu_tt_ecm10000.cmd ;;
     vbf_hbb) GEN_TEMPLATE=p8_mumu_vbf_hbb_ecm10000.cmd ;;
-    qq)      GEN_TEMPLATE=p8_mumu_qq_ecm10000.cmd ;;
+    qq)      GEN_TEMPLATE=p8_mumu_qq_mqq1000_ecm10000.cmd ;;
     *)       echo "Unknown process ${PROCESS}"; exit 1 ;;
 esac
 TYPEEVENT=${PROCESS}

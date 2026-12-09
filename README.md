@@ -63,7 +63,7 @@ Pythia8 cards in `config/gen`, all at 10 TeV:
 |---|---|---|---|
 | `ttbar` | `p8_mumu_tt_ecm10000.cmd` | μ⁺μ⁻ → tt̄ (s-channel), multi-TeV jets | 2.7 fb |
 | `vbf_hbb` | `p8_mumu_vbf_hbb_ecm10000.cmd` | μ⁺μ⁻ → H νν̄ (W⁺W⁻ fusion), H → bb̄: the main Higgs production at 10 TeV, jets of ~60 GeV | 480 fb |
-| `qq` | `p8_mumu_qq_ecm10000.cmd` | μ⁺μ⁻ → γ*/Z → qq̄ (s-channel, q = d u s c b) with m(qq̄) > 1 TeV: two multi-TeV light- and b-quark jets | 9.0 fb |
+| `qq` | `p8_mumu_qq_mqq1000_ecm10000.cmd` | μ⁺μ⁻ → γ*/Z → qq̄ (s-channel, q = d u s c b) with m(qq̄) > 1 TeV: two multi-TeV light- and b-quark jets | 9.0 fb |
 
 `vbf_hbb` is the process of the muon collider benchmark
 `mucoll-benchmarks/generation/signal/whizard/mumu_H_bb_10TeV.sin` (Whizard, no ISR), generated with Pythia8
