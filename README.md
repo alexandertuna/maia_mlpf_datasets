@@ -63,10 +63,12 @@ Pythia8 cards in `config/gen`, all at 10 TeV:
 |---|---|---|---|
 | `ttbar` | `p8_mumu_tt_ecm10000.cmd` | μ⁺μ⁻ → tt̄ (s-channel), multi-TeV jets | 2.7 fb |
 | `vbf_hbb` | `p8_mumu_vbf_hbb_ecm10000.cmd` | μ⁺μ⁻ → H νν̄ (W⁺W⁻ fusion), H → bb̄: the main Higgs production at 10 TeV, jets of ~60 GeV | 480 fb |
+| `qq` | `p8_mumu_qq_ecm10000.cmd` | μ⁺μ⁻ → γ*/Z → qq̄ (s-channel, q = d u s c b) with m(qq̄) > 1 TeV: two multi-TeV light- and b-quark jets | 9.0 fb |
 
 `vbf_hbb` is the process of the muon collider benchmark
 `mucoll-benchmarks/generation/signal/whizard/mumu_H_bb_10TeV.sin` (Whizard, no ISR), generated with Pythia8
-like `ttbar`.
+like `ttbar`. `qq` is the `qq` of the other Key4hep detectors without top (in `ttbar`); its m(qq̄) > 1 TeV cut
+removes the 40% of events that ISR returns to the Z, which leave less than 100 GeV in the detector.
 
 ## Running
 
@@ -99,8 +101,8 @@ as for the other Key4hep detectors:
 | `maia_edm_ttbar_pf` | `mlpf/heptfds/maia_pf_edm4hep/ttbar.py` | tracks and clusters, with targets assigned to them |
 | `maia_edm_ttbar_full` | `mlpf/heptfds/maia_full/ttbar.py` | tracks, clusters, tracker and calorimeter hits, with per-element truth labels and one target table |
 
-particleflow has builders for `ttbar` only so far; `vbf_hbb` needs `maia_edm_vbf_hbb_pf` and `maia_edm_vbf_hbb_full`
-builders next to them. Both split the files, not the events: a sorted 90/10 train/test split, then ten configurations. So build them from
+particleflow has builders for `ttbar` only so far; `vbf_hbb` and `qq` need `maia_edm_<process>_pf` and
+`maia_edm_<process>_full` builders next to them. Both split the files, not the events: a sorted 90/10 train/test split, then ten configurations. So build them from
 the per-job files (at least 100 of them for configurations 1-9 to have test files; with fewer, use configuration 10),
 not from a merged file, e.g. from a particleflow checkout:
 

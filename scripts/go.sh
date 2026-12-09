@@ -23,7 +23,7 @@ set -eo pipefail
 # command line args
 #
 if [ -z "$1" ]; then
-    echo "Usage: $0 SEED [PROCESS]   PROCESS: ttbar (default) or vbf_hbb"
+    echo "Usage: $0 SEED [PROCESS]   PROCESS: ttbar (default), vbf_hbb or qq"
     exit 1
 fi
 SEED=${1}
@@ -69,6 +69,7 @@ COMPACT=${k4geo_DIR}/MuColl/MAIA/compact/MAIA_v0/MAIA_v0.xml
 case ${PROCESS} in
     ttbar)   GEN_TEMPLATE=p8_mumu_tt_ecm10000.cmd ;;
     vbf_hbb) GEN_TEMPLATE=p8_mumu_vbf_hbb_ecm10000.cmd ;;
+    qq)      GEN_TEMPLATE=p8_mumu_qq_ecm10000.cmd ;;
     *)       echo "Unknown process ${PROCESS}"; exit 1 ;;
 esac
 TYPEEVENT=${PROCESS}
